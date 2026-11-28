@@ -1,0 +1,77 @@
+@import "tailwindcss";
+
+/* Theme Variables */
+:root {
+  /* Default Theme (Original Glassmorphism) */
+  --bg-app: linear-gradient(to bottom right, #0f172a, #1e1b4b, #000000);
+  --bg-panel: rgba(255, 255, 255, 0.05);
+  --border-color: rgba(255, 255, 255, 0.1);
+  --primary-rgb: 59 130 246;
+  /* blue-500 */
+}
+
+/* Minimal Theme */
+body.theme-minimal {
+  --bg-app: #09090b;
+  /* zinc-950 */
+  --bg-panel: rgba(24, 24, 27, 0.8);
+  /* zinc-900 with slight transparency */
+  --border-color: rgba(63, 63, 70, 0.5);
+  /* zinc-700 */
+  --primary-rgb: 161 161 170;
+  /* zinc-400 for subtle accents */
+}
+
+@layer base {
+  body {
+    @apply text-white overflow-hidden;
+    font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+    min-height: 100vh;
+    background: var(--bg-app);
+  }
+}
+
+/* Custom Scrollbar */
+::-webkit-scrollbar {
+  width: 8px;
+}
+
+::-webkit-scrollbar-track {
+  @apply bg-transparent;
+}
+
+::-webkit-scrollbar-thumb {
+  @apply bg-white/10 rounded-full hover:bg-white/20 transition-colors;
+}
+
+/* Electron Drag Region */
+.app-drag-region {
+  -webkit-app-region: drag;
+}
+
+.no-drag {
+  -webkit-app-region: no-drag;
+}
+
+button {
+  -webkit-app-region: no-drag;
+}
+
+/* Force Toast colors regardless of theme */
+.toast-success {
+  background: rgba(34, 197, 94, 0.2) !important;
+  border-color: rgba(34, 197, 94, 0.5) !important;
+  color: rgb(134, 239, 172) !important;
+}
+
+.toast-error {
+  background: rgba(239, 68, 68, 0.2) !important;
+  border-color: rgba(239, 68, 68, 0.5) !important;
+  color: rgb(252, 165, 165) !important;
+}
+
+.toast-info {
+  background: rgba(59, 130, 246, 0.2) !important;
+  border-color: rgba(59, 130, 246, 0.5) !important;
+  color: rgb(147, 197, 253) !important;
+}

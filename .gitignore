@@ -1,0 +1,14 @@
+# Build & Installer artifacts
+*.o
+*.res
+*.exe
+build/
+dist/
+out/
+node_modules/
+
+# Logs & runtime state
+*.log*
+imgui.ini
+.eslintcache
+.DS_Store
