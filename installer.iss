@@ -1,19 +1,28 @@
 [Setup]
 AppName=Archetype
-AppVersion=2.1
-AppVerName=Archetype v2.1
-AppPublisher=Javier Medina (iXyren)
+AppVersion=2.2
+AppVerName=Archetype v2.2
+AppPublisher=iXyren (Javier Medina)
 AppPublisherURL=https://github.com/ixyren
+AppSupportURL=https://github.com/ixyren/Archetype
 DefaultDirName={autopf}\Archetype
 DefaultGroupName=Archetype
 AllowNoIcons=yes
 InfoBeforeFile=info.txt
 OutputDir=build
-OutputBaseFilename=Archetype_v2.1_Installer
+OutputBaseFilename=Archetype_v2.2_Installer
 SetupIconFile=src-cpp\icon.ico
 Compression=lzma2/ultra64
 SolidCompression=yes
-WizardStyle=modern
+WizardStyle=modern dark windows11 hidebevels
+WizardBackColor=#111215
+WizardBackColorDynamicDark=#111215
+WizardImageFile=installer_assets\wizard_banner.png
+WizardImageFileDynamicDark=installer_assets\wizard_banner.png
+WizardSmallImageFile=installer_assets\wizard_small.png
+WizardSmallImageFileDynamicDark=installer_assets\wizard_small.png
+WizardImageStretch=yes
+DisableWelcomePage=no
 UninstallDisplayIcon={app}\Archetype.exe
 UninstallDisplayName=Archetype
 ArchitecturesInstallIn64BitMode=x64os
@@ -37,3 +46,5 @@ Name: "{group}\Archetype"; Filename: "{app}\Archetype.exe"; Check: not WizardIsT
 Name: "{group}\Desinstalar Archetype"; Filename: "{uninstallexe}"; Check: not WizardIsTaskSelected('portable')
 Name: "{autodesktop}\Archetype"; Filename: "{app}\Archetype.exe"; Tasks: desktopicon; Check: not WizardIsTaskSelected('portable')
 
+[Run]
+Filename: "{app}\Archetype.exe"; Description: "Ejecutar Archetype ahora"; Flags: nowait postinstall skipifsilent

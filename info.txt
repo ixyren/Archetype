@@ -1,14 +1,15 @@
-﻿Archetype v2.1 (Antes Folder Manager)
-Autor: Javier Medina (iXyren) - https://github.com/ixyren
+﻿Archetype v2.2 (Antes Folder Manager)
+Autor: iXyren (Javier Medina) - https://github.com/ixyren
 
 Archetype es una aplicación de código abierto para gestionar tus proyectos y carpetas de forma eficiente, permitiéndote vincular archivos de resultado con rutas relativas inteligentes, buscar, organizar por estados, personalizar la interfaz con 6 temas de color animados y navegar rápidamente por tu sistema de archivos.
 
 ---
 
-[Novedades v2.1]
-- Interfaz modernizada con animaciones fluidas (transiciones de tarjetas, interruptores Material You 3, sombras dinámicas y micro-interacciones).
-- 6 temas de color dinámicos en Ajustes (Océano Azul, Amatista, Esmeralda, Atardecer, Rosa Neón y Monocromo).
-- Rutas relativas automáticas para archivos resultado vinculados.
+[Novedades v2.2]
+- Instalador renovado con estética oscura Material You 3 alineada con Archetype.
+- Corrección de diseño en Ajustes para visualizar todas las tarjetas y temas sin recortes.
+- Animación de revelado circular por DirectX 11 al cambiar entre los 6 temas de color.
+- Barra de título personalizada opcional con bordes redondeados y controles integrados.
 
 [Tecnologías]
 Desarrollado en C++20 nativo y renderizado mediante DirectX 11 usando Dear ImGui y nlohmann/json.

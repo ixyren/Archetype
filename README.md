@@ -1,4 +1,4 @@
-# Archetype v2.1 (Native C++ / DirectX 11)
+# Archetype v2.2 (Native C++ / DirectX 11)
 
 **Archetype** (antes *Folder Manager*) es una aplicación nativa y de código abierto para Windows escrita en **C++20** y acelerada por **DirectX 11** + **Dear ImGui**, diseñada para crear, organizar y gestionar proyectos basados en carpetas con latencia mínima.
 
@@ -6,10 +6,12 @@ Hecho con amor por **[iXyren](https://github.com/ixyren)**.
 
 ---
 
-## ✨ Novedades de Archetype v2.1
+## ✨ Novedades de Archetype v2.2
 
-- **6 Temas de Color Dinámicos:** Cambia en tiempo real con transiciones suaves entre **Océano Azul**, **Amatista**, **Esmeralda**, **Atardecer**, **Rosa Neón** y **Monocromo** desde Ajustes.
-- **Interfaz Moderna y Animada:** Entrada escalonada de tarjetas y filas, sombras suaves por elevación, barra de acento animada en tarjetas, interruptores Material You 3 y botones con respuesta táctil a 60 FPS.
+- **Revelado Circular DX11 al Cambiar de Tema:** Shader HLSL personalizado que expande el nuevo tema en un círculo suave con halo luminoso desde el punto exacto del clic.
+- **6 Temas de Color Dinámicos:** **Océano Azul**, **Amatista**, **Esmeralda**, **Atardecer**, **Rosa Neón** y **Monocromo** configurables desde Ajustes.
+- **Barra de Título Personalizada Opcional:** Activable en Ajustes, integrada con el tema activo, bordes redondeados Windows 11, arrastre nativo y botones animados de ventana.
+- **Instalador Oscuro Material You 3:** Instalador renovado con la identidad visual exacta de Archetype (modo Normal con desinstalador y modo Portable).
 - **Rutas Relativas Inteligentes para Resultados:** Los archivos de resultado vinculados se guardan de forma relativa a la carpeta del proyecto (con migración automática si mueves o renombras carpetas padre).
 - **Ejecutable 100% Autónomo:** Enlazado estáticamente (`-static`) sin dependencias de DLLs externas del compilador.
 
@@ -37,4 +39,4 @@ Hecho con amor por **[iXyren](https://github.com/ixyren)**.
    ```cmd
    iscc installer.iss
    ```
-   Genera `build\Archetype_v2.1_Installer.exe`.
+   Genera `build\Archetype_v2.2_Installer.exe`.

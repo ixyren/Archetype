@@ -613,7 +613,7 @@ void AppUI::RenderCustomTitleBar(float titleBarH) {
                 ImGui::GetColorU32(AppTheme::OnSurface), "Archetype");
     float nameW = ImGui::CalcTextSize("Archetype").x;
     dl->AddText(ImVec2(iconX + iconBox + 10.0f + nameW + 8.0f, wp.y + (titleBarH - textH) * 0.5f),
-                ImGui::GetColorU32(AppTheme::OnSurfaceVar), "v2.1");
+                ImGui::GetColorU32(AppTheme::OnSurfaceVar), "v2.2");
     if (Fonts::Small) ImGui::PopFont();
 
     // Right: Minimize, Maximize/Restore, Close buttons (46px each = 138px total)
@@ -724,7 +724,7 @@ void AppUI::RenderSidebar(float sidebarW, float bodyY, float bodyH, float expand
         if (Fonts::Title) ImGui::PopFont();
 
         if (Fonts::Small) ImGui::PushFont(Fonts::Small);
-        ImGui::TextColored(AppTheme::OnSurfaceVar, "v2.1");
+        ImGui::TextColored(AppTheme::OnSurfaceVar, "v2.2");
         if (Fonts::Small) ImGui::PopFont();
         ImGui::EndGroup();
         
@@ -2109,8 +2109,7 @@ void AppUI::RenderSettingsView() {
     ImGui::PushStyleVar(ImGuiStyleVar_ChildRounding, 16.0f);
     ImGui::PushStyleVar(ImGuiStyleVar_WindowPadding, ImVec2(22.0f, 18.0f));
     ImGui::PushStyleColor(ImGuiCol_ChildBg, AppTheme::SurfaceCont);
-    ImGui::BeginChild("SettingsCardThemes", ImVec2(0, 0),
-                      ImGuiChildFlags_Borders | ImGuiChildFlags_AutoResizeY,
+    ImGui::BeginChild("SettingsCardThemes", ImVec2(0, 286.0f), true,
                       ImGuiWindowFlags_NoScrollbar | ImGuiWindowFlags_NoScrollWithMouse);
 
     ImVec2 hdrP = ImGui::GetCursorScreenPos();
@@ -2219,8 +2218,7 @@ void AppUI::RenderSettingsView() {
     ImGui::PushStyleVar(ImGuiStyleVar_ChildRounding, 16.0f);
     ImGui::PushStyleVar(ImGuiStyleVar_WindowPadding, ImVec2(22.0f, 18.0f));
     ImGui::PushStyleColor(ImGuiCol_ChildBg, AppTheme::SurfaceCont);
-    ImGui::BeginChild("SettingsCardAppearance", ImVec2(0, 0),
-                      ImGuiChildFlags_Borders | ImGuiChildFlags_AutoResizeY,
+    ImGui::BeginChild("SettingsCardAppearance", ImVec2(0, 256.0f), true,
                       ImGuiWindowFlags_NoScrollbar | ImGuiWindowFlags_NoScrollWithMouse);
 
     SectionHeading("APARIENCIA Y COMPORTAMIENTO");
@@ -2262,8 +2260,7 @@ void AppUI::RenderSettingsView() {
     ImGui::PushStyleVar(ImGuiStyleVar_ChildRounding, 16.0f);
     ImGui::PushStyleVar(ImGuiStyleVar_WindowPadding, ImVec2(22.0f, 18.0f));
     ImGui::PushStyleColor(ImGuiCol_ChildBg, AppTheme::SurfaceCont);
-    ImGui::BeginChild("SettingsCardData", ImVec2(0, 0),
-                      ImGuiChildFlags_Borders | ImGuiChildFlags_AutoResizeY,
+    ImGui::BeginChild("SettingsCardData", ImVec2(0, 128.0f), true,
                       ImGuiWindowFlags_NoScrollbar | ImGuiWindowFlags_NoScrollWithMouse);
 
     SectionHeading("GESTIÓN DE DATOS");
@@ -2362,8 +2359,9 @@ void AppUI::RenderSettingsView() {
     ImGui::Dummy(ImVec2(0, 2.0f));
     if (Fonts::Small) ImGui::PushFont(Fonts::Small);
     ImGui::TextColored(ImVec4(AppTheme::OnSurfaceVar.x, AppTheme::OnSurfaceVar.y, AppTheme::OnSurfaceVar.z, 0.70f),
-                       "Archetype v2.1  ·  Código abierto (Antes Folder Manager)");
+                       "Archetype v2.2  ·  Código abierto (Antes Folder Manager)");
     if (Fonts::Small) ImGui::PopFont();
+    ImGui::Dummy(ImVec2(0, 14.0f));
 
     ImGui::EndChild();
     ImGui::PopStyleVar();
