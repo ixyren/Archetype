@@ -76,6 +76,9 @@ public:
     ThemeMode GetTheme() const { return m_theme; }
     void SetTheme(ThemeMode theme) { m_theme = theme; SavePreferences(); }
 
+    bool GetCustomTitleBar() const { return m_customTitleBar; }
+    void SetCustomTitleBar(bool val) { m_customTitleBar = val; SavePreferences(); }
+
 private:
     void EnsureDefaultPresets();
     void CreateNodeOnDisk(const std::filesystem::path& parentPath, const FolderNode& node);
@@ -89,4 +92,5 @@ private:
     std::string m_lastPresetId = "";
     int m_viewMode = 0; // 0 = Grid, 1 = List
     ThemeMode m_theme = ThemeMode::OceanBlue;
+    bool m_customTitleBar = false;
 };

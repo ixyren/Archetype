@@ -32,8 +32,12 @@ public:
     void ShowToast(const std::string& message, const std::string& type = "success");
     void NavigateToGenerate();
 
+    bool HasPendingThemeReveal() const { return m_pendingThemeReveal; }
+    void ConsumePendingThemeReveal(ImVec2& outOrigin);
+
 private:
-    void RenderSidebar(float sidebarW, float expandFactor);
+    void RenderCustomTitleBar(float titleBarH);
+    void RenderSidebar(float sidebarW, float bodyY, float bodyH, float expandFactor);
     void RenderHomeView();
     void RenderGenerateView();
     void RenderEditorView();
@@ -128,4 +132,9 @@ private:
 
     // Toast notifications
     std::vector<ToastNotification> m_toasts;
+
+    // Circular theme reveal request (handled by DX11 renderer in main.cpp)
+    bool m_pendingThemeReveal = false;
+    ThemeMode m_pendingRevealTheme = ThemeMode::OceanBlue;
+    ImVec2 m_pendingRevealOrigin = ImVec2(0, 0);
 };

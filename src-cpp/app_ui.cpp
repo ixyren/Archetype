@@ -180,6 +180,12 @@ static void FieldLabel(const char* text) {
     ImGui::Dummy(ImVec2(0, 3.0f));
 }
 
+void AppUI::ConsumePendingThemeReveal(ImVec2& outOrigin) {
+    outOrigin = m_pendingRevealOrigin;
+    m_pendingThemeReveal = false;
+    AppTheme::SetTheme(m_pendingRevealTheme, true);
+}
+
 // ═══════════════════════════════════════════════════════════════════════════════
 // RENDER (main frame)
 // ═══════════════════════════════════════════════════════════════════════════════
@@ -193,6 +199,10 @@ void AppUI::Render() {
     m_viewTransition.Update(dt);
     UpdateScanJob(dt);
     UpdateHomeTransition(dt);
+
+    bool useCustomTitleBar = m_projectManager.GetCustomTitleBar();
+    float titleBarH = useCustomTitleBar ? 38.0f : 0.0f;
+    float bodyH = std::max(100.0f, io.DisplaySize.y - titleBarH);
 
     // Fullscreen host window
     ImGui::SetNextWindowPos(ImVec2(0, 0));
@@ -217,7 +227,7 @@ void AppUI::Render() {
     bool isHoveringSidebar = false;
     if (ImGui::IsMousePosValid(&io.MousePos)) {
         if (io.MousePos.x >= 0.0f && io.MousePos.x <= io.DisplaySize.x &&
-            io.MousePos.y >= 0.0f && io.MousePos.y <= io.DisplaySize.y) {
+            io.MousePos.y >= titleBarH && io.MousePos.y <= io.DisplaySize.y) {
             isHoveringSidebar = io.MousePos.x <= s_currentSidebarW + 10.0f; // 10px buffer
         }
     }
@@ -232,9 +242,9 @@ void AppUI::Render() {
     float contentW = io.DisplaySize.x - baseSidebarW;
     if (contentW < 100.0f) contentW = 100.0f;
 
-    ImGui::SetCursorPos(ImVec2(baseSidebarW, 0));
+    ImGui::SetCursorPos(ImVec2(baseSidebarW, titleBarH));
     ImGui::PushStyleColor(ImGuiCol_ChildBg, AppTheme::Surface);
-    ImGui::BeginChild("MainContentRegion", ImVec2(contentW, io.DisplaySize.y), false,
+    ImGui::BeginChild("MainContentRegion", ImVec2(contentW, bodyH), false,
                       ImGuiWindowFlags_NoScrollbar | ImGuiWindowFlags_NoScrollWithMouse);
 
     // Detect section change → start stacked scroll
@@ -252,7 +262,7 @@ void AppUI::Render() {
     float t = m_slideT;
     float eased = (t < 0.5f) ? 4.0f * t * t * t : 1.0f - powf(-2.0f * t + 2.0f, 3.0f) * 0.5f;
 
-    float viewH = io.DisplaySize.y;
+    float viewH = bodyH;
     bool sliding = (m_slideT < 1.0f && m_prevView != m_activeView);
 
     if (sliding) {
@@ -303,8 +313,14 @@ void AppUI::Render() {
     ImGui::PopStyleColor();
 
     // ── Sidebar (drawn last → on top of content) ──
-    ImGui::SetCursorPos(ImVec2(0, 0));
-    RenderSidebar(s_currentSidebarW, expandFactor);
+    ImGui::SetCursorPos(ImVec2(0, titleBarH));
+    RenderSidebar(s_currentSidebarW, titleBarH, bodyH, expandFactor);
+
+    // ── Custom Title Bar (if enabled) ──
+    if (useCustomTitleBar) {
+        ImGui::SetCursorPos(ImVec2(0, 0));
+        RenderCustomTitleBar(titleBarH);
+    }
 
     // ── Overlays (Modals & Toasts) ──
     RenderDeleteModal();
@@ -559,10 +575,115 @@ void AppUI::RenderViewContent(ActiveView view) {
 }
 
 // ═══════════════════════════════════════════════════════════════════════════════
+// CUSTOM TITLE BAR
+// ═══════════════════════════════════════════════════════════════════════════════
+
+void AppUI::RenderCustomTitleBar(float titleBarH) {
+    ImGuiIO& io = ImGui::GetIO();
+    float dt = io.DeltaTime;
+    float winW = io.DisplaySize.x;
+
+    ImGui::PushStyleVar(ImGuiStyleVar_WindowPadding, ImVec2(0, 0));
+    ImGui::PushStyleVar(ImGuiStyleVar_ChildRounding, 0.0f);
+    ImGui::PushStyleColor(ImGuiCol_ChildBg, AppTheme::SurfaceContLow);
+
+    ImGui::BeginChild("CustomTitleBar", ImVec2(winW, titleBarH), false,
+                      ImGuiWindowFlags_NoScrollbar | ImGuiWindowFlags_NoScrollWithMouse);
+
+    ImDrawList* dl = ImGui::GetWindowDrawList();
+    ImVec2 wp = ImGui::GetWindowPos();
+
+    // Bottom subtle border
+    dl->AddLine(ImVec2(wp.x, wp.y + titleBarH - 1.0f),
+                ImVec2(wp.x + winW, wp.y + titleBarH - 1.0f),
+                ImGui::GetColorU32(ImVec4(AppTheme::Outline.x, AppTheme::Outline.y, AppTheme::Outline.z, 0.35f)), 1.0f);
+
+    // Left: App mini icon + title + version pill
+    float iconBox = 22.0f;
+    float iconX = wp.x + 14.0f;
+    float iconY = wp.y + (titleBarH - iconBox) * 0.5f;
+    dl->AddRectFilled(ImVec2(iconX, iconY), ImVec2(iconX + iconBox, iconY + iconBox),
+                      ImGui::GetColorU32(AppTheme::PrimaryDark), 6.0f);
+    Icons::Draw(Icons::Type::Folder, dl, ImVec2(iconX + 4.5f, iconY + 4.5f), 13.0f,
+                ImGui::GetColorU32(AppTheme::OnPrimary), 1.8f);
+
+    if (Fonts::Small) ImGui::PushFont(Fonts::Small);
+    float textH = ImGui::CalcTextSize("Archetype").y;
+    dl->AddText(ImVec2(iconX + iconBox + 10.0f, wp.y + (titleBarH - textH) * 0.5f),
+                ImGui::GetColorU32(AppTheme::OnSurface), "Archetype");
+    float nameW = ImGui::CalcTextSize("Archetype").x;
+    dl->AddText(ImVec2(iconX + iconBox + 10.0f + nameW + 8.0f, wp.y + (titleBarH - textH) * 0.5f),
+                ImGui::GetColorU32(AppTheme::OnSurfaceVar), "v2.1");
+    if (Fonts::Small) ImGui::PopFont();
+
+    // Right: Minimize, Maximize/Restore, Close buttons (46px each = 138px total)
+    const float btnW = 46.0f;
+    const float btnH = titleBarH - 1.0f;
+    float startX = winW - btnW * 3.0f;
+
+    auto TitleBtn = [&](const char* id, float xOffset, int kind, bool isClose) -> bool {
+        ImGui::SetCursorPos(ImVec2(xOffset, 0));
+        ImVec2 bp = ImGui::GetCursorScreenPos();
+        bool clicked = ImGui::InvisibleButton(id, ImVec2(btnW, btnH));
+        bool hov = ImGui::IsItemHovered();
+        float hf = Animation::StateTracker::Instance().GetHoverById(ImGui::GetID(id), hov, dt, 18.0f);
+
+        if (hf > 0.01f) {
+            ImVec4 bg = isClose
+                ? ImVec4(0.88f, 0.14f, 0.20f, 0.92f * hf)
+                : ImVec4(1.0f, 1.0f, 1.0f, 0.08f * hf);
+            dl->AddRectFilled(bp, ImVec2(bp.x + btnW, bp.y + btnH), ImGui::GetColorU32(bg));
+        }
+
+        ImVec4 fg = isClose
+            ? Animation::LerpColor(AppTheme::OnSurfaceVar, ImVec4(1.0f, 1.0f, 1.0f, 1.0f), hf)
+            : Animation::LerpColor(AppTheme::OnSurfaceVar, AppTheme::OnSurface, hf);
+        ImU32 fgCol = ImGui::GetColorU32(fg);
+
+        float cx = bp.x + btnW * 0.5f;
+        float cy = bp.y + btnH * 0.5f;
+        if (kind == 0) { // Minimize
+            dl->AddLine(ImVec2(std::round(cx - 5.5f), std::round(cy)),
+                        ImVec2(std::round(cx + 5.5f), std::round(cy)), fgCol, 1.3f);
+        } else if (kind == 1) { // Maximize / Restore
+            if (IsZoomed(m_hwnd)) {
+                dl->AddRect(ImVec2(std::round(cx - 3.5f), std::round(cy - 5.0f)),
+                            ImVec2(std::round(cx + 5.0f), std::round(cy + 3.5f)), fgCol, 0.0f, 0, 1.2f);
+                dl->AddRectFilled(ImVec2(std::round(cx - 5.5f), std::round(cy - 3.0f)),
+                                  ImVec2(std::round(cx + 3.0f), std::round(cy + 5.5f)),
+                                  ImGui::GetColorU32(AppTheme::SurfaceContLow));
+                dl->AddRect(ImVec2(std::round(cx - 5.5f), std::round(cy - 3.0f)),
+                            ImVec2(std::round(cx + 3.0f), std::round(cy + 5.5f)), fgCol, 0.0f, 0, 1.2f);
+            } else {
+                dl->AddRect(ImVec2(std::round(cx - 5.0f), std::round(cy - 5.0f)),
+                            ImVec2(std::round(cx + 5.0f), std::round(cy + 5.0f)), fgCol, 0.0f, 0, 1.2f);
+            }
+        } else { // Close
+            Icons::Draw(Icons::Type::X, dl, ImVec2(cx - 6.0f, cy - 6.0f), 12.0f, fgCol, 1.7f);
+        }
+        return clicked;
+    };
+
+    if (TitleBtn("##TBMin", startX, 0, false)) {
+        ShowWindow(m_hwnd, SW_MINIMIZE);
+    }
+    if (TitleBtn("##TBMax", startX + btnW, 1, false)) {
+        ShowWindow(m_hwnd, IsZoomed(m_hwnd) ? SW_RESTORE : SW_MAXIMIZE);
+    }
+    if (TitleBtn("##TBClose", startX + btnW * 2.0f, 2, true)) {
+        PostMessageW(m_hwnd, WM_CLOSE, 0, 0);
+    }
+
+    ImGui::EndChild();
+    ImGui::PopStyleColor();
+    ImGui::PopStyleVar(2);
+}
+
+// ═══════════════════════════════════════════════════════════════════════════════
 // SIDEBAR
 // ═══════════════════════════════════════════════════════════════════════════════
 
-void AppUI::RenderSidebar(float sidebarW, float expandFactor) {
+void AppUI::RenderSidebar(float sidebarW, float bodyY, float bodyH, float expandFactor) {
     ImGuiIO& io = ImGui::GetIO();
     float dt = io.DeltaTime;
 
@@ -570,7 +691,7 @@ void AppUI::RenderSidebar(float sidebarW, float expandFactor) {
     ImGui::PushStyleVar(ImGuiStyleVar_ChildRounding, 0.0f); // Keep square
     ImGui::PushStyleColor(ImGuiCol_ChildBg, AppTheme::SurfaceContLow);
 
-    ImGui::BeginChild("SidebarRegion", ImVec2(sidebarW, io.DisplaySize.y), false,
+    ImGui::BeginChild("SidebarRegion", ImVec2(sidebarW, bodyH), false,
                       ImGuiWindowFlags_NoScrollbar | ImGuiWindowFlags_NoScrollWithMouse);
     ImDrawList* drawList = ImGui::GetWindowDrawList();
 
@@ -712,7 +833,7 @@ void AppUI::RenderSidebar(float sidebarW, float expandFactor) {
 
     // Right-edge divider
     drawList->AddLine(ImVec2(winX + sidebarW - 1.0f, ImGui::GetWindowPos().y),
-                      ImVec2(winX + sidebarW - 1.0f, ImGui::GetWindowPos().y + io.DisplaySize.y),
+                      ImVec2(winX + sidebarW - 1.0f, ImGui::GetWindowPos().y + bodyH),
                       ImColor(0.25f, 0.26f, 0.30f, 0.45f), 1.0f);
 
     ImGui::EndChild();
@@ -1988,7 +2109,8 @@ void AppUI::RenderSettingsView() {
     ImGui::PushStyleVar(ImGuiStyleVar_ChildRounding, 16.0f);
     ImGui::PushStyleVar(ImGuiStyleVar_WindowPadding, ImVec2(22.0f, 18.0f));
     ImGui::PushStyleColor(ImGuiCol_ChildBg, AppTheme::SurfaceCont);
-    ImGui::BeginChild("SettingsCardThemes", ImVec2(0, 268), true,
+    ImGui::BeginChild("SettingsCardThemes", ImVec2(0, 0),
+                      ImGuiChildFlags_Borders | ImGuiChildFlags_AutoResizeY,
                       ImGuiWindowFlags_NoScrollbar | ImGuiWindowFlags_NoScrollWithMouse);
 
     ImVec2 hdrP = ImGui::GetCursorScreenPos();
@@ -1997,7 +2119,7 @@ void AppUI::RenderSettingsView() {
     SectionHeading("TEMAS DE COLOR");
     ImGui::Dummy(ImVec2(0, 2.0f));
     if (Fonts::Small) ImGui::PushFont(Fonts::Small);
-    ImGui::TextColored(AppTheme::OnSurfaceVar, "Personaliza la paleta de colores con transiciones fluidas en tiempo real.");
+    ImGui::TextColored(AppTheme::OnSurfaceVar, "Personaliza la paleta de colores con revelado circular en tiempo real.");
     if (Fonts::Small) ImGui::PopFont();
     ImGui::Dummy(ImVec2(0, 12.0f));
 
@@ -2005,7 +2127,6 @@ void AppUI::RenderSettingsView() {
     float availGridW = ImGui::GetContentRegionAvail().x;
     int cols = 3;
     float cardGap = 12.0f;
-    float tCardW = (availGridW - (cols - 1) * cardGap) / (float)cols;
     float tCardH = 82.0f;
 
     ImGui::PushStyleVar(ImGuiStyleVar_ItemSpacing, ImVec2(cardGap, cardGap));
@@ -2026,8 +2147,7 @@ void AppUI::RenderSettingsView() {
             float selF = Animation::StateTracker::Instance().GetToggle(ImGui::GetID("##theme_sel"), isSelected, dt, 14.0f);
 
             float lift = -2.5f * hf;
-            ImGui::SetCursorPosY(ImGui::GetCursorPosY() + lift);
-            ImVec2 drawPos = ImGui::GetCursorScreenPos();
+            ImVec2 drawPos(cPos.x, cPos.y + lift);
 
             ImDrawList* dl = ImGui::GetWindowDrawList();
             if (hf > 0.02f || selF > 0.02f) {
@@ -2035,9 +2155,13 @@ void AppUI::RenderSettingsView() {
             }
 
             if (ImGui::InvisibleButton("##theme_card_btn", ImVec2(cw, tCardH))) {
-                m_projectManager.SetTheme(mode);
-                AppTheme::SetTheme(mode, false);
-                ShowToast(std::string("Tema cambiado a ") + pal.name, "success");
+                if (mode != currentTheme) {
+                    m_projectManager.SetTheme(mode);
+                    m_pendingThemeReveal = true;
+                    m_pendingRevealTheme = mode;
+                    m_pendingRevealOrigin = ImGui::GetIO().MousePos;
+                    ShowToast(std::string("Tema cambiado a ") + pal.name, "success");
+                }
             }
             if (ImGui::IsItemHovered()) ImGui::SetMouseCursor(ImGuiMouseCursor_Hand);
 
@@ -2095,7 +2219,8 @@ void AppUI::RenderSettingsView() {
     ImGui::PushStyleVar(ImGuiStyleVar_ChildRounding, 16.0f);
     ImGui::PushStyleVar(ImGuiStyleVar_WindowPadding, ImVec2(22.0f, 18.0f));
     ImGui::PushStyleColor(ImGuiCol_ChildBg, AppTheme::SurfaceCont);
-    ImGui::BeginChild("SettingsCardAppearance", ImVec2(0, 175), true,
+    ImGui::BeginChild("SettingsCardAppearance", ImVec2(0, 0),
+                      ImGuiChildFlags_Borders | ImGuiChildFlags_AutoResizeY,
                       ImGuiWindowFlags_NoScrollbar | ImGuiWindowFlags_NoScrollWithMouse);
 
     SectionHeading("APARIENCIA Y COMPORTAMIENTO");
@@ -2120,6 +2245,13 @@ void AppUI::RenderSettingsView() {
         ImGui::GetIO().ConfigSmoothScroll = smoothScroll;
     }
 
+    ImGui::Dummy(ImVec2(0, 8.0f));
+
+    bool customTitleBar = m_projectManager.GetCustomTitleBar();
+    if (MaterialToggle("##ToggleCustomTitleBar", "Activar barra de título personalizada", &customTitleBar)) {
+        m_projectManager.SetCustomTitleBar(customTitleBar);
+    }
+
     ImGui::EndChild();
     ImGui::PopStyleColor();
     ImGui::PopStyleVar(2);
@@ -2130,7 +2262,8 @@ void AppUI::RenderSettingsView() {
     ImGui::PushStyleVar(ImGuiStyleVar_ChildRounding, 16.0f);
     ImGui::PushStyleVar(ImGuiStyleVar_WindowPadding, ImVec2(22.0f, 18.0f));
     ImGui::PushStyleColor(ImGuiCol_ChildBg, AppTheme::SurfaceCont);
-    ImGui::BeginChild("SettingsCardData", ImVec2(0, 118), true,
+    ImGui::BeginChild("SettingsCardData", ImVec2(0, 0),
+                      ImGuiChildFlags_Borders | ImGuiChildFlags_AutoResizeY,
                       ImGuiWindowFlags_NoScrollbar | ImGuiWindowFlags_NoScrollWithMouse);
 
     SectionHeading("GESTIÓN DE DATOS");

@@ -32,6 +32,7 @@ void ProjectManager::Initialize() {
             file >> j;
             m_showPathColumn = j.value("showPathColumn", false);
             m_smoothScroll = j.value("smoothScroll", true);
+            m_customTitleBar = j.value("customTitleBar", false);
             m_lastPresetId = j.value("lastPresetId", "");
             if (j.contains("viewMode")) {
                 if (j["viewMode"].is_string()) {
@@ -53,6 +54,7 @@ void ProjectManager::Initialize() {
             }
         } catch (...) {
             m_showPathColumn = false;
+            m_customTitleBar = false;
             m_viewMode = 0;
             m_theme = ThemeMode::OceanBlue;
         }
@@ -135,6 +137,7 @@ void ProjectManager::SavePreferences() {
         json j;
         j["showPathColumn"] = m_showPathColumn;
         j["smoothScroll"] = m_smoothScroll;
+        j["customTitleBar"] = m_customTitleBar;
         j["lastPresetId"] = m_lastPresetId;
         j["viewMode"] = (m_viewMode == 1) ? "list" : "grid";
         j["theme"] = static_cast<int>(m_theme);
